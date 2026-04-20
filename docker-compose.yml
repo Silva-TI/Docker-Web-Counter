@@ -1,0 +1,31 @@
+version: '3.9'
+
+services:
+  app:
+    build: .
+    container_name: flask_app
+    depends_on:
+      - redis
+    networks:
+      - webnet
+
+  redis:
+    image: redis:alpine
+    container_name: redis_db
+    networks:
+      - webnet
+
+  nginx:
+    image: nginx:alpine
+    container_name: nginx_proxy
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - app
+    networks:
+      - webnet
+
+networks:
+  webnet:
